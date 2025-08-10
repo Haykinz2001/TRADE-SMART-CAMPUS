@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trade Smart Campus — Registration & Payment</title>
+  <style>
+    :root{
+      --accent:#1565c0;
+      --accent-dark:#0f4c81;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --bg:#f3f7fb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#0b1220;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{
+      max-width:920px;
+      margin:36px auto;
+      padding:20px;
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+    }
+    .logo{
+      width:64px;
+      height:64px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:20px;
+      box-shadow:0 6px 18px rgba(21,101,192,0.15);
+    }
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 20px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 400px;gap:20px;margin-top:18px}
+    .card{background:var(--card);padding:18px;border-radius:10px;box-shadow:0 8px 20px rgba(12,20,30,0.05)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#243041}
+    input[type="text"], input[type="email"], input[type="tel"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6eef9;
+      background:#fbfdff;
+      font-size:14px;
+      margin-bottom:12px;
+    }
+    .row{display:flex;gap:10px}
+    .muted{color:var(--muted);font-size:13px}
+    button.primary{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:11px 16px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:15px;
+    }
+    button.primary[disabled]{opacity:0.6;cursor:not-allowed}
+    .center{text-align:center}
+    .small{font-size:13px;color:var(--muted)}
+    .success{background:#e6ffef;border-left:4px solid #0f9d58;padding:10px;border-radius:6px;color:#0f5131}
+    .danger{background:#fff1f0;border-left:4px solid #d23f3f;padding:10px;border-radius:6px;color:#a11b00}
+    .link-box{background:#f8fbff;border:1px dashed #dbeeff;padding:10px;border-radius:6px;margin-top:12px}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .small-btn{
+      background:#eef6ff;border:1px solid #d6eaff;padding:8px 10px;border-radius:8px;cursor:pointer;
+    }
+    .download-link{display:inline-block;margin-top:8px;color:var(--accent);text-decoration:none;font-weight:600}
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:880px){
+      .grid{grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">TSC</div>
+      <div>
+        <h1>Trade Smart Campus — Mentorship Registration</h1>
+        <p class="lead">Register for the mentorship, pay securely with Paystack, and get instant access to the class link.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: form -->
+      <div class="card">
+        <h3>Register & Pay</h3>
+        <p class="small">Fill your details below. After payment you'll receive the Telegram link to join the class.</p>
+
+        <div style="margin-top:12px">
+          <label for="name">Full Name</label>
+          <input id="name" type="text" placeholder="e.g. John Doe" />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="e.g. john@example.com" />
+
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" placeholder="e.g. +2348012345678" />
+
+          <div class="row" style="margin-top:6px;align-items:center">
+            <div style="flex:1">
+              <div class="muted">Fee</div>
+              <div style="font-weight:700">₦20,000</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end">
+              <button id="payBtn" class="primary" title="Pay with Paystack">Pay ₦20,000</button>
+              <div class="small" style="margin-top:6px">Secure payments powered by Paystack</div>
+            </div>
+          </div>
+
+          <div id="feedback" style="margin-top:12px"></div>
+        </div>
+
+        <div style="margin-top:16px;border-top:1px dashed #eef6ff;padding-top:12px">
+          <div class="small">Need to export registrations?</div>
+          <div class="actions">
+            <button id="downloadBtn" class="small-btn">Download CSV</button>
+            <button id="clearBtn" class="small-btn">Clear saved registrations</button>
+            <div class="muted" style="margin-left:auto;font-size:13px">Saved locally only</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: info / after-payment -->
+      <div class="card">
+        <h3>After successful payment</h3>
+        <p class="small">You will be shown the class link and can open it immediately. Your details and payment reference are saved locally so you can download them as CSV.</p>
+
+        <div id="afterPay" style="margin-top:12px">
+          <div class="link-box">
+            <div id="statusText" class="small">No confirmed payment yet.</div>
+            <div id="classLinkArea" style="display:none;margin-top:8px">
+              <div class="success" id="successBlock">Payment successful. Access the class below.</div>
+              <div style="margin-top:8px">
+                <a id="classLink" href="#" target="_blank" class="download-link">Open Telegram class</a>
+              </div>
+              <div style="margin-top:10px">
+                <label class="small">If the link doesn't open, click copy:</label>
+                <div class="actions">
+                  <button id="copyLink" class="small-btn">Copy link</button>
+                  <button id="openNow" class="small-btn">Open now</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rawDetails" style="margin-top:12px;font-size:13px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      © <span id="year"></span> Trade Smart Campus — Built for your mentorship
+    </footer>
+  </div>
+
+  <!-- Paystack inline script -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script>
+    // ======= CONFIG ========
+    const PAYSTACK_PUBLIC_KEY = "pk_live_789284de685f457ed648651a7651bc1aa8a5a021"; // test key from you
+    const AMOUNT_NAIRA = 20000; // ₦20,000
+    const CLASS_LINK = "https://t.me/+t1lNSz7A1xMyNDU0"; // class link you provided
+    const AUTO_OPEN_AFTER_SUCCESS = true; // automatically open the link after success
+    // ========================
+
+    // helper: get DOM
+    const $ = id => document.getElementById(id);
+    const payBtn = $("payBtn");
+    const feedback = $("feedback");
+    const nameInput = $("name");
+    const emailInput = $("email");
+    const phoneInput = $("phone");
+    const statusText = $("statusText");
+    const classLinkArea = $("classLinkArea");
+    const classLinkEl = $("classLink");
+    const rawDetails = $("rawDetails");
+    const copyLinkBtn = $("copyLink");
+    const openNowBtn = $("openNow");
+    const downloadBtn = $("downloadBtn");
+    const clearBtn = $("clearBtn");
+    const yearEl = $("year");
+
+    yearEl.textContent = new Date().getFullYear();
+
+    // validation
+    function validateForm(){
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+      if(!name || !email || !phone) return {ok:false, msg:"Please fill name, email and phone."};
+      // basic email
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {ok:false, msg:"Enter a valid email address."};
+      // basic phone
+      if(phone.length < 7) return {ok:false, msg:"Enter a valid phone number."};
+      return {ok:true, name, email, phone};
+    }
+
+    function showFeedback(message, type="info"){
+      // type: info, success, error
+      feedback.innerHTML = `<div class="${type==="error"?"danger":type==="success"?"success":""}">${message}</div>`;
+    }
+
+    // Save registration locally
+    function saveRegistration(record){
+      const key = "tsc_registrations_v1";
+      const existing = JSON.parse(localStorage.getItem(key) || "[]");
+      existing.push(record);
+      localStorage.setItem(key, JSON.stringify(existing));
+    }
+
+    function getRegistrations(){
+      return JSON.parse(localStorage.getItem("tsc_registrations_v1") || "[]");
+    }
+
+    function downloadCSV(){
+      const regs = getRegistrations();
+      if(regs.length === 0){
+        alert("No registrations saved yet.");
+        return;
+      }
+      const header = ["name","email","phone","amount_naira","reference","status","paid_at"];
+      const rows = regs.map(r => header.map(h => `"${String(r[h]||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const csv = header.join(",") + "\n" + rows;
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tsc_registrations.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearRegistrations(){
+      if(confirm("Clear all saved registrations from this browser? This cannot be undone.")){
+        localStorage.removeItem("tsc_registrations_v1");
+        alert("Saved registrations cleared.");
+      }
+    }
+
+    // Payment flow
+    payBtn.addEventListener("click", () => {
+      const v = validateForm();
+      if(!v.ok){
+        showFeedback(v.msg, "error");
+        return;
+      }
+      showFeedback("Opening Paystack payment...", "info");
+      payBtn.disabled = true;
+
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: v.email,
+        amount: AMOUNT_NAIRA * 100, // in kobo
+        currency: "NGN",
+        ref: 'TSC-' + Math.floor((Math.random() * 1000000000) + 1), // unique ref
+        metadata: {
+          custom_fields: [
+            {display_name: "Full name", variable_name: "full_name", value: v.name},
+            {display_name: "Phone", variable_name: "phone", value: v.phone}
+          ]
+        },
+        callback: function(response){
+          // response.reference is the payment reference
+          const reg = {
+            name: v.name,
+            email: v.email,
+            phone: v.phone,
+            amount_naira: AMOUNT_NAIRA,
+            reference: response.reference,
+            status: "success",
+            paid_at: new Date().toISOString()
+          };
+          saveRegistration(reg);
+          onPaymentSuccess(reg);
+          payBtn.disabled = false;
+        },
+        onClose: function(){
+          showFeedback("Payment window closed. Payment not completed.", "error");
+          payBtn.disabled = false;
+        }
+      });
+
+      handler.openIframe();
+    });
+
+    function onPaymentSuccess(record){
+      statusText.textContent = `Payment confirmed — reference: ${record.reference}`;
+      classLinkArea.style.display = "block";
+      classLinkEl.href = CLASS_LINK;
+      classLinkEl.textContent = "Open Telegram class";
+      rawDetails.innerHTML = `<div class="small">Saved: ${record.name} • ${record.email} • ${record.phone} • ref: ${record.reference}</div>`;
+      showFeedback("Payment successful. You can open the class link below.", "success");
+
+      // auto-open link (optional)
+      if(AUTO_OPEN_AFTER_SUCCESS){
+        setTimeout(()=> {
+          try { window.open(CLASS_LINK, "_blank"); } catch(e){}
+        }, 1200);
+      }
+    }
+
+    copyLinkBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(CLASS_LINK).then(() => {
+        alert("Class link copied to clipboard.");
+      }).catch(()=> alert("Copy failed. Please select and copy manually."));
+    });
+
+    openNowBtn.addEventListener("click", () => {
+      window.open(CLASS_LINK, "_blank");
+    });
+
+    downloadBtn.addEventListener("click", downloadCSV);
+    clearBtn.addEventListener("click", clearRegistrations);
+
+    // If there are already saved successful registrations, show the latest
+    (function init(){
+      const regs = getRegistrations();
+      if(regs.length>0){
+        const last = regs[regs.length-1];
+        if(last && last.status === "success"){
+          statusText.textContent = `Last paid: ${last.name} — ref ${last.reference}`;
+          classLinkArea.style.display = "block";
+          classLinkEl.href = CLASS_LINK;
+          classLinkEl.textContent = "Open Telegram class";
+          rawDetails.innerHTML = `<div class="small">Saved: ${last.name} • ${last.email} • ${last.phone} • ref: ${last.reference}</div>`;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
